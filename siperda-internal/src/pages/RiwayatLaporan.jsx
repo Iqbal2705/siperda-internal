@@ -5,21 +5,25 @@ function RiwayatLaporan() {
   const [nip, setNip] = useState("");
   const [laporan, setLaporan] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
 
-  const cariRiwayat = async () => {
+  const cariRiwayat = async (page = 1) => {
     if (!nip) return;
 
     setLoading(true);
 
     try {
       const response = await axios.get(
-        `http://127.0.0.1:8000/api/riwayat/${nip}`,
+        `http://127.0.0.1:8000/api/riwayat/${nip}?page=${page}`,
       );
 
-      setLaporan(response.data);
+      setLaporan(response.data.data);
+      setCurrentPage(response.data.current_page);
+      setLastPage(response.data.last_page);
     } catch (error) {
       console.log(error);
-      alert("Riwayat tidak ditemukan");
+      setLaporan([]);
     } finally {
       setLoading(false);
     }
@@ -57,7 +61,7 @@ function RiwayatLaporan() {
             />
 
             <button
-              onClick={cariRiwayat}
+              onClick={() => cariRiwayat(1)}
               className="h-14 px-8 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold hover:scale-[1.02] transition shadow-xl"
             >
               Cari
@@ -194,6 +198,40 @@ function RiwayatLaporan() {
                 )}
               </div>
             ))}
+          {/* PAGINATION */}
+          {!loading && lastPage > 1 && (
+            <div className="flex justify-center items-center gap-2 mt-8 flex-wrap">
+              <button
+                disabled={currentPage === 1}
+                onClick={() => cariRiwayat(currentPage - 1)}
+                className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cyan-500/20"
+              >
+                Prev
+              </button>
+
+              {Array.from({ length: lastPage }, (_, index) => (
+                <button
+                  key={index}
+                  onClick={() => cariRiwayat(index + 1)}
+                  className={`w-10 h-10 rounded-xl transition ${
+                    currentPage === index + 1
+                      ? "bg-cyan-500 text-white"
+                      : "bg-white/10 border border-white/20 text-white hover:bg-cyan-500/20"
+                  }`}
+                >
+                  {index + 1}
+                </button>
+              ))}
+
+              <button
+                disabled={currentPage === lastPage}
+                onClick={() => cariRiwayat(currentPage + 1)}
+                className="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cyan-500/20"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

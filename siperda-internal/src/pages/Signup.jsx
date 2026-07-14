@@ -199,11 +199,19 @@ function Signup() {
         {/* button */}
         <button
           disabled={loading}
-          className="w-full h-14 mt-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-lg font-semibold flex items-center justify-center gap-2 hover:scale-[1.01] transition"
+          className="btn btn-info btn-soft w-full h-14 mt-6 rounded-2xl text-lg font-semibold"
         >
-          {loading ? "Loading..." : "Daftar"}
-
-          <FiArrowRight />
+          {loading ? (
+            <>
+              <span className="loading loading-spinner loading-sm"></span>
+              Loading...
+            </>
+          ) : (
+            <>
+              Daftar
+              <FiArrowRight />
+            </>
+          )}
         </button>
 
         {/* login */}

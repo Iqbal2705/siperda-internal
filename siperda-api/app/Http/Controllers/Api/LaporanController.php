@@ -74,31 +74,32 @@ class LaporanController extends Controller
     }
 
     // RIWAYAT BERDASARKAN NIP
-    public function riwayat($nip)
+    public function riwayat(Request $request, $nip)
 {
     return Laporan::where('nip_pelapor', $nip)
         ->orWhere('nip_terlapor', $nip)
         ->orderBy('created_at', 'desc')
-        ->get([
-            'id',
-            'nip_pelapor',
-            'nama_pelapor',
-            'nip_terlapor',
-            'nama_terlapor',
-            'jenis_pelanggaran',
-            'tanggal_pelanggaran',
-            'uraian',
-            'status',
-
-            'hasil_pemeriksaan',
-            'catatan_admin',
-            'petugas_pemeriksa',
-            'diproses_oleh',
-            'tanggal_proses',
-
-            'created_at',
-            'updated_at'
-        ]);
+        ->paginate(
+            5,
+            [
+                'id',
+                'nip_pelapor',
+                'nama_pelapor',
+                'nip_terlapor',
+                'nama_terlapor',
+                'jenis_pelanggaran',
+                'tanggal_pelanggaran',
+                'uraian',
+                'status',
+                'hasil_pemeriksaan',
+                'catatan_admin',
+                'petugas_pemeriksa',
+                'diproses_oleh',
+                'tanggal_proses',
+                'created_at',
+                'updated_at'
+            ]
+        );
 }
 
     public function laporanMasuk()

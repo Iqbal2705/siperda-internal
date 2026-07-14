@@ -6,6 +6,8 @@ import { useState } from "react";
 
 import { loginUser } from "../services/authService";
 
+import PopupAlert from "../components/PopupAlert";
+
 function Login() {
   const navigate = useNavigate();
 
@@ -14,6 +16,13 @@ function Login() {
   const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
+
+  const [popup, setPopup] = useState({
+    open: false,
+    type: "",
+    title: "",
+    message: "",
+  });
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -26,19 +35,38 @@ function Login() {
         password,
       });
 
-      // simpan user
       localStorage.setItem("user", JSON.stringify(response.user));
 
-      // redirect role
-      if (response.user.role === "admin") {
-        navigate("/dashboard-admin");
-      } else if (response.user.role === "pimpinan") {
-        navigate("/dashboard-pimpinan");
-      } else {
-        navigate("/");
-      }
+      setPopup({
+        open: true,
+        type: "success",
+        title: "Login Berhasil",
+        message: `Selamat datang, ${response.user.nama}`,
+      });
+
+      setTimeout(() => {
+        if (response.user.role === "admin") {
+          navigate("/dashboard-admin");
+        } else if (response.user.role === "pimpinan") {
+          navigate("/dashboard-pimpinan");
+        } else {
+          navigate("/");
+        }
+      }, 1500);
     } catch (error) {
-      alert(error.response?.data?.message || "Login gagal");
+      setPopup({
+        open: true,
+        type: "error",
+        title: "Login Gagal",
+        message: error.response?.data?.message || "NIP atau Password salah.",
+      });
+
+      setTimeout(() => {
+        setPopup((prev) => ({
+          ...prev,
+          open: false,
+        }));
+      }, 2000);
     } finally {
       setLoading(false);
     }
@@ -131,11 +159,19 @@ function Login() {
         {/* button */}
         <button
           disabled={loading}
-          className="w-full h-14 mt-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-lg font-semibold flex items-center justify-center gap-2 hover:scale-[1.01] transition"
+          className="btn btn-soft btn-info w-full h-14 mt-6 text-lg"
         >
-          {loading ? "Loading..." : "Login"}
-
-          <FiArrowRight />
+          {loading ? (
+            <>
+              <span className="loading loading-ball loading-lg"></span>
+              Loading...
+            </>
+          ) : (
+            <>
+              Login
+              <FiArrowRight />
+            </>
+          )}
         </button>
 
         {/* signup */}
@@ -146,6 +182,12 @@ function Login() {
           </Link>
         </p>
       </form>
+      <PopupAlert
+        open={popup.open}
+        type={popup.type}
+        title={popup.title}
+        message={popup.message}
+      />
     </div>
   );
 }

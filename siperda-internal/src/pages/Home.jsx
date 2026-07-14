@@ -208,6 +208,8 @@ function Home() {
 
         {/* CONTENT */}
         <div className="relative z-10 px-20 pt-28 pb-10 w-full flex flex-col">
+          <br />
+          <br />
           {/* HERO */}
           <Reveal delay={0}>
             <div className="text-white max-w-4xl mb-10" ref={heroRef}>
@@ -234,16 +236,17 @@ function Home() {
                     animation: "slideInLeft 0.8s ease both",
                   }}
                 >
-                  SIPERDA
+                  SIPERDA 
                 </span>
-                <span
+                
+                <span 
                   className="text-sky-400"
                   style={{
                     display: "inline-block",
                     animation: "slideInLeft 0.8s ease 0.1s both",
                   }}
-                >
-                  -
+                > 
+                   -
                 </span>
                 <span
                   style={{
